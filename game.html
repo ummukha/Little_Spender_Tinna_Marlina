@@ -2,110 +2,621 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Little Spender - Game</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Mango AC', 'Segoe UI', Roboto, sans-serif; user-select: none; }
-        body { background-size: cover; background-position: center; background-repeat: no-repeat; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 0; transition: background-image 0.2s ease; overflow: hidden; }
-        .game-container { width: 100%; max-width: 1100px; height: 100vh; max-height: 800px; position: relative; padding: 20px; background: transparent; overflow: hidden; }
-        .screen { display: none; flex-direction: column; align-items: center; justify-content: flex-start; width: 100%; height: 100%; padding: 20px; gap: 15px; overflow-y: auto; }
-        .screen.active { display: flex; }
-        #menuScreen { background: transparent; }
-        #belanjaScreen { background-color: #f3e1c2; border-radius: 60px; border: 6px solid #a56b3c; box-shadow: 0 20px 30px rgba(0,0,0,0.6), inset 0 0 15px #ffeeaa; overflow-y: auto; }
-        #grinderScreen { background: transparent; border: none; box-shadow: none; padding: 0; position: relative; overflow: hidden; }
-        .new-player-btn { position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); border: 2px solid #ffd966; color: #ffd966; padding: 8px 16px; border-radius: 40px; font-weight: bold; font-size: 0.9rem; cursor: pointer; z-index: 10; transition: all 0.2s; }
-        .new-player-btn:hover { background: rgba(0,0,0,0.8); transform: scale(1.05); }
-        .welcome-message { font-size: 1.8rem; font-weight: bold; color: #ffd966; text-shadow: 3px 3px 0 #9b6226; margin-bottom: 10px; text-align: center; }
-        .menu-card { width: 80%; max-width: 400px; background: #ffffff; border: 4px solid #a56b3c; border-radius: 60px; padding: 20px 30px; display: flex; align-items: center; justify-content: center; gap: 20px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 10px 20px rgba(0,0,0,0.2); margin: 15px 0; }
-        .menu-card:hover { transform: scale(1.02); background: #fff8e7; border-color: #c47a44; }
-        .menu-card:active { transform: scale(0.98); }
-        .menu-icon-img { width: 60px; height: auto; display: block; animation: bounce 1s infinite ease-in-out; object-fit: contain; }
-        @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
-        .menu-text { font-size: 2rem; font-weight: bold; color: #3b2a17; text-shadow: 1px 1px 0 #ebc47f; }
-        /* Tampilan Level Grid */
-        .level-grid { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; margin-top: 20px; }
-        .level-card { width: 200px; text-align: center; cursor: pointer; transition: all 0.2s ease; border-radius: 30px; padding: 15px; background: rgba(255,242,215,0.9); backdrop-filter: blur(4px); border: 3px solid #a56b3c; }
-        .level-card:hover:not(.locked) { transform: scale(1.05); background: #fff8e7; border-color: #c47a44; }
-        .level-card.locked { opacity: 0.6; cursor: not-allowed; filter: grayscale(0.3); }
-        .level-card.completed { border-color: #2d7a4a; background: rgba(45,122,74,0.15); }
-        .level-image { width: 100%; height: auto; border-radius: 20px; margin-bottom: 10px; }
-        .level-name { font-size: 1.3rem; font-weight: bold; color: #3b2a17; margin-top: 8px; }
-        .level-status { font-size: 0.8rem; margin-top: 5px; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Mango AC', 'Segoe UI', Roboto, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-image 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            width: 100vw;
+            height: 100vh;
+            max-width: 100vw;
+            max-height: 100vh;
+            position: relative;
+            padding: 0;
+            background: transparent;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            width: 100%;
+            height: 100%;
+            padding: clamp(10px, 2vh, 20px);
+            gap: clamp(8px, 1.2vh, 15px);
+            overflow: hidden;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        *::-webkit-scrollbar { display: none; }
+        * { scrollbar-width: none; -ms-overflow-style: none; }
+
+        #menuScreen {
+            background: transparent;
+            overflow-y: auto;
+        }
+
+        #belanjaScreen {
+            background-color: #f3e1c2;
+            border-radius: clamp(20px, 4vw, 50px);
+            border: clamp(3px, 0.6vw, 6px) solid #a56b3c;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.6), inset 0 0 15px #ffeeaa;
+            overflow: hidden;
+            padding: clamp(10px, 1.5vh, 16px);
+            gap: clamp(4px, 0.8vh, 8px);
+            margin: 10px;
+            width: calc(100% - 20px);
+            height: calc(100% - 20px);
+        }
+
+        #grinderScreen {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Tombol Mulai di Grinder */
+        #grinderSplashStartBtn {
+            position: absolute;
+            bottom: clamp(20px, 4vh, 40px);
+            left: clamp(20px, 4vw, 40px);
+            background: #fdd28c;
+            border: 4px solid #9b6226;
+            border-radius: 60px;
+            color: #2d1f0f;
+            font-weight: bold;
+            font-family: 'Mango AC', 'Segoe UI', Roboto, sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            padding: clamp(12px, 2vh, 18px) clamp(30px, 5vw, 55px);
+            box-shadow: 0 8px 0 #7b4d27, 0 12px 20px rgba(0,0,0,0.4);
+            cursor: pointer;
+            z-index: 20;
+            letter-spacing: 2px;
+            transition: 0.05s linear;
+        }
+        #grinderSplashStartBtn:active {
+            transform: translateY(8px);
+            box-shadow: 0 0 0 #7b4d27;
+        }
+
+        .new-player-btn {
+            position: absolute;
+            top: clamp(10px, 2vh, 20px);
+            right: clamp(10px, 2vw, 20px);
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            border: 2px solid #ffd966;
+            color: #ffd966;
+            padding: clamp(5px, 0.8vh, 8px) clamp(10px, 1.5vw, 16px);
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: clamp(0.75rem, 1.4vw, 0.95rem);
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.2s;
+        }
+        .new-player-btn:hover {
+            background: rgba(0,0,0,0.8);
+            transform: scale(1.05);
+        }
+
+        .welcome-message {
+            font-size: clamp(1.3rem, 3.5vw, 2rem);
+            font-weight: bold;
+            color: #ffd966;
+            text-shadow: 3px 3px 0 #9b6226;
+            margin-bottom: clamp(4px, 0.8vh, 10px);
+            text-align: center;
+        }
+
+        .menu-card {
+            width: 80%;
+            max-width: clamp(280px, 50vw, 420px);
+            background: #ffffff;
+            border: clamp(3px, 0.5vw, 4px) solid #a56b3c;
+            border-radius: clamp(30px, 5vw, 60px);
+            padding: clamp(12px, 2vh, 20px) clamp(20px, 3vw, 30px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(12px, 2vw, 20px);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            margin: clamp(6px, 1.2vh, 12px) 0;
+        }
+        .menu-card:hover {
+            transform: scale(1.02);
+            background: #fff8e7;
+            border-color: #c47a44;
+        }
+        .menu-card:active {
+            transform: scale(0.98);
+        }
+
+        .menu-icon-img {
+            width: clamp(45px, 8vw, 65px);
+            height: auto;
+            display: block;
+            animation: bounce 1s infinite ease-in-out;
+            object-fit: contain;
+        }
+
+        @keyframes bounce {
+            0%,100%{transform:translateY(0)}
+            50%{transform:translateY(-8px)}
+        }
+
+        .menu-text {
+            font-size: clamp(1.4rem, 3vw, 2.1rem);
+            font-weight: bold;
+            color: #3b2a17;
+            text-shadow: 1px 1px 0 #ebc47f;
+        }
+
+        /* Level Grid */
+        #levelChoice {
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            gap: clamp(6px, 1vh, 12px);
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #levelChoice h3 {
+            font-size: clamp(1.3rem, 3vw, 1.9rem);
+            margin-bottom: 0;
+        }
+
+        .level-grid {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: clamp(10px, 2vw, 25px);
+            flex-wrap: nowrap;
+            width: 100%;
+            max-width: 1050px;
+            padding: 5px;
+        }
+
+        .level-card {
+            flex: 1 1 0;
+            max-width: 260px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: clamp(16px, 2.5vw, 28px);
+            padding: clamp(8px, 1.5vh, 14px);
+            background: rgba(255,242,215,0.92);
+            backdrop-filter: blur(4px);
+            border: clamp(2px, 0.4vw, 3px) solid #a56b3c;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .level-card:hover:not(.locked) {
+            transform: scale(1.04);
+            background: #fff8e7;
+            border-color: #c47a44;
+        }
+        .level-card.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+            filter: grayscale(0.3);
+        }
+        .level-card.completed {
+            border-color: #2d7a4a;
+            background: rgba(45,122,74,0.15);
+        }
+        .level-card.failed {
+            border-color: #c0392b;
+            background: rgba(192,57,43,0.15);
+        }
+        .level-image {
+            width: 100%;
+            max-height: clamp(70px, 16vh, 130px);
+            object-fit: contain;
+            border-radius: 16px;
+            margin-bottom: clamp(4px, 0.8vh, 8px);
+        }
+        .level-name {
+            font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+            font-weight: bold;
+            color: #3b2a17;
+            line-height: 1.15;
+        }
+        .level-status {
+            font-size: clamp(0.7rem, 1.3vw, 0.85rem);
+            margin-top: 4px;
+            font-weight: bold;
+        }
         .level-status.locked { color: #b57c48; }
-        .level-status.completed { color: #2d7a4a; font-weight: bold; }
-        #backFromLevelBtn { margin-top: 20px; }
-        h1, h2, h3 { color: #3b2a17; text-shadow: 2px 2px 0 #ebc47f; }
-        .btn-custom { background: #fdd28c; border: 4px solid #9b6226; border-radius: 50px; color: #2d1f0f; font-weight: bold; font-size: 1.3rem; padding: 12px 30px; box-shadow: 0 6px 0 #7b4d27, 0 10px 15px rgba(0,0,0,0.3); transition: 0.05s linear; margin: 5px; }
-        .btn-custom:active { transform: translateY(6px); box-shadow: 0 0 0 #7b4d27; }
-        .btn-custom:hover { background: #fdd28c; color: #2d1f0f; }
-        .money-box, .timer-box, .stats-item { background: rgba(30,95,58,0.85); backdrop-filter: blur(4px); border: 3px solid #d9a413; border-radius: 50px; padding: 8px 20px; font-weight: bold; text-align: center; color: #ffd966; text-shadow: 1px 1px 0 #1a3a24; }
-        .timer-box { background: rgba(31,59,44,0.85); }
-        .stats-item { background: rgba(95,61,34,0.85); display: flex; align-items: center; gap: 8px; font-size: 1.2rem; color: white; }
-        .stats-item img { width: 30px; height: 30px; object-fit: contain; }
-        .stats-item span:last-child { font-size: 1.4rem; font-weight: bold; min-width: 50px; color: #ffd966; }
-        .game-stats-container { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 20px; flex-wrap: wrap; }
-        .left-stats, .right-stats { display: flex; gap: 15px; flex-wrap: wrap; }
-        .left-stats { justify-content: flex-start; }
-        .right-stats { justify-content: flex-end; }
-        .money-box, .timer-box { font-size: 1.8rem; padding: 8px 25px; color: #ffd966; }
-        .game-play-area { position: relative; width: 100%; flex: 1; min-height: 300px; background: transparent; overflow: hidden; margin: 10px 0; }
-        .object { position: absolute; width: 90px; height: 90px; background-size: contain; background-repeat: no-repeat; background-position: center; cursor: pointer; filter: drop-shadow(3px 5px 3px #00000060); transition: transform 0.1s; }
+        .level-status.completed { color: #2d7a4a; }
+        .level-status.failed { color: #c0392b; }
+
+        #backFromLevelBtn { margin-top: clamp(4px, 0.8vh, 10px); }
+
+        h1, h2, h3 { color: #3b2a17; text-shadow: 1px 1px 0 #ebc47f; }
+
+        .btn-custom {
+            background: #fdd28c;
+            border: clamp(2px, 0.4vw, 4px) solid #9b6226;
+            border-radius: 50px;
+            color: #2d1f0f;
+            font-weight: bold;
+            font-size: clamp(0.95rem, 1.8vw, 1.3rem);
+            padding: clamp(6px, 1vh, 12px) clamp(14px, 2.5vw, 28px);
+            box-shadow: 0 5px 0 #7b4d27, 0 8px 12px rgba(0,0,0,0.3);
+            transition: 0.05s linear;
+            margin: 3px;
+            cursor: pointer;
+        }
+        .btn-custom:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #7b4d27;
+        }
+
+        .money-box, .timer-box, .stats-item {
+            background: rgba(30,95,58,0.88);
+            backdrop-filter: blur(4px);
+            border: clamp(2px, 0.3vw, 3px) solid #d9a413;
+            border-radius: 50px;
+            padding: clamp(4px, 0.8vh, 8px) clamp(12px, 2vw, 20px);
+            font-weight: bold;
+            text-align: center;
+            color: #ffd966;
+            text-shadow: 1px 1px 0 #1a3a24;
+        }
+
+        .stats-item {
+            background: rgba(95,61,34,0.88);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: clamp(0.9rem, 1.8vw, 1.2rem);
+            color: white;
+        }
+        .stats-item img {
+            width: clamp(22px, 3vw, 32px);
+            height: clamp(22px, 3vw, 32px);
+            object-fit: contain;
+        }
+        .stats-item span:last-child {
+            font-size: clamp(1rem, 2vw, 1.4rem);
+            font-weight: bold;
+            min-width: 35px;
+            color: #ffd966;
+        }
+
+        .game-stats-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            gap: 10px;
+            flex-wrap: nowrap;
+            padding: 10px 15px 0 15px;
+        }
+        .left-stats, .right-stats {
+            display: flex;
+            gap: clamp(6px, 1vw, 12px);
+            align-items: center;
+        }
+        .money-box, .timer-box {
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            padding: clamp(4px, 0.8vh, 8px) clamp(12px, 2vw, 22px);
+            color: #ffd966;
+        }
+
+        .game-play-area {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            background: transparent;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+
+        .object {
+            position: absolute;
+            width: clamp(55px, 8vw, 90px);
+            height: clamp(55px, 8vw, 90px);
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            cursor: pointer;
+            filter: drop-shadow(3px 5px 3px #00000060);
+            transition: transform 0.1s;
+        }
         .object:hover { transform: scale(1.1); }
         .grass { background-image: url('asset/du_rumput.png'); }
         .bottle { background-image: url('asset/du_botol.png'); }
-        .coin-animation { position: absolute; font-weight: bold; color: #ffd966; text-shadow: 2px 2px 0 #000; font-size: 1.5rem; pointer-events: none; animation: floatUp 0.8s forwards; z-index: 100; }
-        @keyframes floatUp { 0%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-50px)} }
-        .shop-layout { display: flex; gap: 20px; width: 100%; flex: 1; min-height: 0; }
-        .product-grid { flex: 2; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; overflow-y: auto; padding-right: 10px; max-height: 100%; }
-        .cart-panel { flex: 1; background: #fff0d0; border-radius: 40px; border: 4px solid #a56b3c; padding: 15px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); max-height: 100%; overflow-y: auto; }
-        .cart-title { font-size: 1.5rem; font-weight: bold; color: #3b2a17; text-align: center; background: #dbb88c; border-radius: 40px; padding: 8px; }
-        .cart-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-        .cart-item { background: #fffae6; border-radius: 30px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; border: 1px solid #b57c48; cursor: pointer; transition: 0.1s; }
-        .cart-item:hover { background: #ffe0b3; transform: scale(1.01); }
-        .cart-item:active { transform: scale(0.98); }
+
+        .coin-animation {
+            position: absolute;
+            font-weight: bold;
+            color: #ffd966;
+            text-shadow: 2px 2px 0 #000;
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            pointer-events: none;
+            animation: floatUp 0.8s forwards;
+            z-index: 100;
+        }
+        @keyframes floatUp {
+            0%{opacity:1;transform:translateY(0)}
+            100%{opacity:0;transform:translateY(-50px)}
+        }
+
+        /* Header layar belanja */
+        .shop-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .shop-top-bar .narasi {
+            font-size: clamp(0.75rem, 1.4vw, 1rem);
+            background: #e7d6b5;
+            padding: clamp(4px, 0.6vh, 8px) clamp(10px, 1.5vw, 16px);
+            border-radius: 20px;
+            flex: 1;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Layout Belanja 1 Layar */
+        .shop-layout {
+            display: flex;
+            gap: clamp(8px, 1.5vw, 16px);
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .product-grid {
+            flex: 2.2;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-auto-rows: 1fr;
+            gap: clamp(6px, 1vh, 10px);
+            overflow: hidden;
+            max-height: 100%;
+            padding: 2px;
+        }
+
+        .product-card {
+            background: #fffae6;
+            border: clamp(2px, 0.35vw, 3px) solid #7b4d27;
+            border-radius: clamp(12px, 1.8vw, 20px);
+            padding: clamp(3px, 0.5vh, 6px);
+            cursor: pointer;
+            transition: all 0.05s linear;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: clamp(1px, 0.3vh, 4px);
+            box-shadow: 0 3px 0 #5a3f21;
+            min-height: 0;
+            overflow: hidden;
+        }
+        .product-card:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+
+        .product-image {
+            width: clamp(36px, 7.5vh, 75px);
+            height: clamp(36px, 7.5vh, 75px);
+            object-fit: contain;
+            background: #f0e0c0;
+            border-radius: 12px;
+            padding: 2px;
+            flex-shrink: 0;
+        }
+
+        .product-name {
+            font-size: clamp(0.8rem, 1.5vw, 1.1rem);
+            font-weight: bold;
+            color: #3b2a17;
+            line-height: 1.1;
+        }
+        .product-price {
+            color: #1f8b4c;
+            font-size: clamp(0.8rem, 1.5vw, 1.1rem);
+            font-weight: bold;
+        }
+
+        .product-grid.grid-4 .product-image {
+            width: clamp(60px, 12vh, 110px);
+            height: clamp(60px, 12vh, 110px);
+        }
+        .product-grid.grid-4 .product-name,
+        .product-grid.grid-4 .product-price {
+            font-size: clamp(1rem, 2vw, 1.4rem);
+        }
+
+        .cart-panel {
+            flex: 1;
+            background: #fff0d0;
+            border-radius: clamp(18px, 2.5vw, 32px);
+            border: clamp(2px, 0.4vw, 4px) solid #a56b3c;
+            padding: clamp(8px, 1.2vh, 14px);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(4px, 0.8vh, 8px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            max-height: 100%;
+            overflow: hidden;
+        }
+
+        .cart-title {
+            font-size: clamp(1rem, 1.8vw, 1.4rem);
+            font-weight: bold;
+            color: #3b2a17;
+            text-align: center;
+            background: #dbb88c;
+            border-radius: 30px;
+            padding: clamp(4px, 0.6vh, 8px);
+            flex-shrink: 0;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(3px, 0.5vh, 5px);
+        }
+
+        .cart-item {
+            background: #fffae6;
+            border-radius: 20px;
+            padding: clamp(4px, 0.6vh, 8px) clamp(8px, 1vw, 12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: clamp(0.75rem, 1.3vw, 0.95rem);
+            border: 1px solid #b57c48;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .cart-item:hover { background: #ffe0b3; }
         .cart-item-name { font-weight: bold; color: #2d1f0f; }
         .cart-item-price { color: #1f8b4c; font-weight: bold; }
-        .cart-empty { text-align: center; color: #7b4d27; padding: 20px; }
-        .product-card { background: #fffae6; border: 3px solid #7b4d27; border-radius: 30px; padding: 12px; cursor: pointer; transition: all 0.05s linear; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; box-shadow: 0 5px 0 #5a3f21; }
-        .product-card:active { transform: translateY(5px); box-shadow: none; }
-        .product-image { width: 100px; height: 100px; object-fit: contain; background: #f0e0c0; border-radius: 20px; padding: 5px; }
-        .product-name { font-size: 1rem; font-weight: bold; color: #3b2a17; }
-        .product-price { color: #1f8b4c; font-size: 1rem; font-weight: bold; }
-        @media (max-width: 768px) { .shop-layout { flex-direction: column; } .cart-panel { order: -1; max-height: 200px; } .product-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; } .product-image { width: 80px; height: 80px; } .level-card { width: 150px; } .level-name { font-size: 1rem; } }
-        @media (max-width: 480px) { .product-image { width: 70px; height: 70px; } .product-name { font-size: 0.8rem; } .product-price { font-size: 0.8rem; } .cart-item { font-size: 0.8rem; padding: 6px 8px; } .level-card { width: 120px; } .level-name { font-size: 0.9rem; } }
-        #grinderSplashStartBtn { position: absolute; bottom: 30px; left: 30px; background: #fdd28c; border: 4px solid #9b6226; border-radius: 60px; color: #2d1f0f; font-weight: bold; font-size: 2.2rem; padding: 18px 50px; box-shadow: 0 8px 0 #7b4d27, 0 12px 20px rgba(0,0,0,0.4); cursor: pointer; z-index: 20; letter-spacing: 2px; }
-        #grinderSplashStartBtn:active { transform: translateY(8px); box-shadow: 0 0 0 #7b4d27; }
-        .level-caption-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: transparent; display: flex; justify-content: center; align-items: center; z-index: 1000; visibility: hidden; opacity: 0; transition: visibility 0s, opacity 0.3s; }
+        .cart-empty { text-align: center; color: #7b4d27; padding: 10px; font-size: clamp(0.8rem, 1.4vw, 1rem); }
+
+        #finishShoppingBtn {
+            width: 100%;
+            font-size: clamp(0.9rem, 1.6vw, 1.2rem);
+            padding: clamp(6px, 1vh, 10px);
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        /* Overlay & Modal */
+        .level-caption-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s, opacity 0.3s;
+        }
         .level-caption-overlay.active { visibility: visible; opacity: 1; }
         .caption-content { position: relative; width: 100%; height: 100%; text-align: center; }
         .caption-image { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .caption-start-btn { position: absolute; bottom: 30px; left: 30px; transform: none; background: #fdd28c; border: 4px solid #9b6226; border-radius: 60px; color: #2d1f0f; font-weight: bold; font-size: 2rem; padding: 15px 40px; cursor: pointer; box-shadow: 0 8px 0 #7b4d27; transition: 0.05s linear; white-space: nowrap; z-index: 1001; }
-        .caption-start-btn.level3-pos { left: auto; right: 30px; }
-        .caption-start-btn:active { transform: translateY(8px); box-shadow: 0 0 0 #7b4d27; }
-        @media (max-width: 768px) { .caption-start-btn { font-size: 1.5rem; padding: 12px 30px; bottom: 20px; left: 20px; } .caption-start-btn.level3-pos { left: auto; right: 20px; } }
-        @media (max-width: 480px) { .caption-start-btn { font-size: 1.2rem; padding: 10px 20px; bottom: 15px; left: 15px; } .caption-start-btn.level3-pos { left: auto; right: 15px; } }
-        .modal-content { background: #fff2d7; border: 6px solid #a56b3c; border-radius: 60px; animation: popIn 0.3s ease-out; }
-        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-        .modal-header, .modal-footer { border: none; justify-content: center; }
-        .modal-body { text-align: center; font-size: 1.2rem; }
-        .status-message { background: #faf0cf; padding: 20px; border-radius: 40px; border: 3px solid #b57c48; }
-        .narasi { font-size: 1rem; background: #e7d6b5; padding: 10px 20px; border-radius: 30px; max-width: 90%; }
-        .shop-buttons { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 10px; margin-bottom: 10px; }
-        .report-container { background: linear-gradient(145deg, #fff8e7, #f5e6c8); padding: 20px; font-family: 'Segoe UI', sans-serif; max-width: 700px; margin: 0 auto; border-radius: 30px; border: 2px solid #a56b3c; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
-        .report-title { text-align: center; color: #2d1f0f; margin-bottom: 15px; background: #dbb88c; padding: 8px; border-radius: 40px; font-size: 1.3rem; }
-        .report-subtitle { text-align: center; color: #9b6226; margin-bottom: 15px; font-size: 0.9rem; }
-        .report-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
-        .report-table tr td { padding: 8px 6px; border-bottom: 1px dashed #c4a26a; font-size: 0.85rem; }
-        .report-table tr td:first-child { font-weight: bold; color: #9b6226; width: 40%; }
+        .caption-start-btn {
+            position: absolute;
+            bottom: clamp(15px, 4vh, 35px);
+            left: clamp(15px, 4vw, 35px);
+            background: #fdd28c;
+            border: 3px solid #9b6226;
+            border-radius: 60px;
+            color: #2d1f0f;
+            font-weight: bold;
+            font-size: clamp(1.2rem, 2.5vw, 2rem);
+            padding: clamp(8px, 1.5vh, 15px) clamp(20px, 3vw, 40px);
+            cursor: pointer;
+            box-shadow: 0 6px 0 #7b4d27;
+            z-index: 1001;
+        }
+        .caption-start-btn.level3-pos { left: auto; right: clamp(15px, 4vw, 35px); }
+        .caption-start-btn:active { transform: translateY(6px); box-shadow: 0 0 0 #7b4d27; }
+
+        .modal-content {
+            background: #fff2d7;
+            border: 5px solid #a56b3c;
+            border-radius: 40px;
+        }
+        .modal-body { text-align: center; font-size: clamp(0.95rem, 1.8vw, 1.2rem); }
+        .status-message { background: #faf0cf; padding: 15px; border-radius: 30px; border: 2px solid #b57c48; }
+
+        @media (max-width: 768px) {
+            .shop-layout { flex-direction: column; }
+            .cart-panel { flex: 0 0 auto; max-height: 30%; order: -1; }
+            .product-grid { flex: 1; gap: 5px; }
+            .product-image { width: clamp(32px, 6.5vh, 60px); height: clamp(32px, 6.5vh, 60px); }
+            .product-name, .product-price { font-size: clamp(0.7rem, 2vw, 0.95rem); }
+            .level-grid { gap: 8px; }
+            .level-name { font-size: clamp(0.8rem, 2.5vw, 1rem); }
+            .btn-custom { font-size: clamp(0.85rem, 2.5vw, 1.1rem); padding: 8px 16px; }
+        }
+
+        .report-container {
+            background: linear-gradient(145deg, #fff8e7, #f5e6c8);
+            padding: clamp(10px, 2vh, 20px);
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 650px;
+            margin: 0 auto;
+            border-radius: 24px;
+            border: 2px solid #a56b3c;
+        }
+        .report-title { text-align: center; color: #2d1f0f; margin-bottom: 10px; background: #dbb88c; padding: 6px; border-radius: 30px; font-size: 1.1rem; }
+        .report-subtitle { text-align: center; color: #9b6226; margin-bottom: 10px; font-size: 0.85rem; }
+        .report-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+        .report-table tr td { padding: 5px 4px; border-bottom: 1px dashed #c4a26a; font-size: 0.8rem; }
+        .report-table tr td:first-child { font-weight: bold; color: #9b6226; width: 45%; }
         .report-table tr td:last-child { color: #2d6a4f; font-weight: bold; text-align: right; }
-        .score-card { background: #1e5f3a; color: #ffd966; text-align: center; padding: 10px; border-radius: 40px; margin: 10px 0; font-size: 1rem; }
-        .report-footer { text-align: center; margin-top: 15px; font-size: 0.7rem; color: #7b4d27; border-top: 1px solid #c4a26a; padding-top: 10px; }
-        .download-btn { background: #1e5f3a; color: white; border: none; border-radius: 50px; padding: 10px 20px; margin-top: 10px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-        .download-btn:hover { background: #2d7a4a; transform: scale(1.02); }
-        .indicator-box { background: #fff0d0; border-radius: 20px; padding: 8px; margin: 8px 0; text-align: center; font-size: 0.85rem; }
-        .indicator-score { font-size: 1.3rem; font-weight: bold; color: #1e5f3a; }
+        .score-card { background: #1e5f3a; color: #ffd966; text-align: center; padding: 8px; border-radius: 30px; margin: 8px 0; font-size: 0.9rem; }
+        .report-footer { text-align: center; margin-top: 10px; font-size: 0.65rem; color: #7b4d27; border-top: 1px solid #c4a26a; padding-top: 8px; }
+        .download-btn { background: #1e5f3a; color: white; border: none; border-radius: 50px; padding: 8px 16px; margin-top: 8px; cursor: pointer; font-weight: bold; }
+        .indicator-box { background: #fff0d0; border-radius: 14px; padding: 5px; margin: 5px 0; text-align: center; font-size: 0.8rem; }
+        .indicator-score { font-size: 1.1rem; font-weight: bold; color: #1e5f3a; }
     </style>
 </head>
 <body>
@@ -117,17 +628,16 @@
     <!-- Modal Hasil Level -->
     <div class="modal fade" id="resultModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="resultTitle">Hasil Level</h5></div><div class="modal-body"><p id="resultMessage" class="status-message"></p></div><div class="modal-footer" id="resultButtons"></div></div></div></div>
     <!-- Modal Sedekah -->
-    <div class="modal fade" id="sedekahModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">💰 Sedekah</h5></div><div class="modal-body"><p>Masukkan jumlah sedekah (maksimal <span id="maxSedekah"></span>):</p><input type="number" id="sedekahInput" class="form-control" min="0" step="1000" value="0"><p class="mt-2" style="font-size:0.9rem; color:#555;">*Skor bertambah sebesar (jumlah sedekah / 1000).</p></div><div class="modal-footer"><button type="button" class="btn btn-custom" id="sedekahConfirm">Konfirmasi</button><button type="button" class="btn btn-custom" id="sedekahCancel" data-bs-dismiss="modal">Batal</button></div></div></div></div>
-    <!-- Modal Menabung -->
-    <div class="modal fade" id="menabungModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">💰 Menabung</h5></div><div class="modal-body"><p>Masukkan jumlah uang yang ingin ditabung (maksimal <span id="maxMenabung"></span>):</p><input type="number" id="menabungInput" class="form-control" min="0" step="1000" value="0"><p class="mt-2" style="font-size:0.9rem; color:#555;">*Uang yang tidak ditabung akan hangus. Tidak ada tambahan skor.</p></div><div class="modal-footer"><button type="button" class="btn btn-custom" id="menabungConfirm">Konfirmasi</button><button type="button" class="btn btn-custom" id="menabungCancel" data-bs-dismiss="modal">Batal</button></div></div></div></div>
+    <div class="modal fade" id="sedekahModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">💰 Sedekah</h5></div><div class="modal-body"><p>Masukkan jumlah sedekah (maksimal <span id="maxSedekah"></span>):</p><input type="number" id="sedekahInput" class="form-control" min="0" step="1000" value="0"><p class="mt-2" style="font-size:0.85rem; color:#555;">*Skor bertambah sebesar (jumlah sedekah / 1000).</p></div><div class="modal-footer"><button type="button" class="btn btn-custom" id="sedekahConfirm">Konfirmasi</button><button type="button" class="btn btn-custom" id="sedekahCancel" data-bs-dismiss="modal">Batal</button></div></div></div></div>
     <!-- Modal Laporan Akhir -->
     <div class="modal fade" id="reportModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
                 <div class="modal-header"><h5 class="modal-title">📊 RAPORT SISWA</h5></div>
-                <div class="modal-body" id="reportContent"></div>
+                <div class="modal-body" id="reportContent" style="max-height: 65vh; overflow-y: auto;"></div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-custom download-btn" id="downloadReportBtn">📥 Download PDF</button>
+                    <button type="button" class="btn btn-custom" id="mainLagiBtn" style="background:#e17055; color:white; box-shadow: 0 5px 0 #b33939;">🔄 Main Lagi</button>
                     <button type="button" class="btn btn-custom" data-bs-dismiss="modal">Tutup</button>
                 </div>
             </div>
@@ -135,6 +645,8 @@
     </div>
     <!-- Modal Hasil Grinder -->
     <div class="modal fade" id="grinderResultModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">🎉 Selamat!</h5></div><div class="modal-body"><p id="grinderResultMessage"></p></div><div class="modal-footer"><button type="button" class="btn btn-custom" id="grinderResultOk" data-bs-dismiss="modal">OK</button></div></div></div></div>
+    <!-- Modal Penalti Cari Uang -->
+    <div class="modal fade" id="penaltyModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">⚠️ Peringatan</h5></div><div class="modal-body"><p>Kamu memilih untuk kembali mencari uang. Ingat, kamu akan mendapatkan <b>penalti -50 poin</b> di akhir permainan!</p></div><div class="modal-footer"><button type="button" class="btn btn-custom" data-bs-dismiss="modal" id="penaltyOk">Mengerti</button></div></div></div></div>
 
     <div id="levelCaptionOverlay" class="level-caption-overlay"><div class="caption-content"><img id="captionImage" class="caption-image" src="" alt="Caption"><div id="captionStartBtn" class="caption-start-btn">Mulai Belanja</div></div></div>
 
@@ -145,8 +657,8 @@
         <div id="grinderCard" class="menu-card"><img src="asset/koin.png" alt="Dapatkan Uang" class="menu-icon-img" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\' viewBox=\'0 0 60 60\'%3E%3Ccircle cx=\'30\' cy=\'30\' r=\'28\' fill=\'%23fdd28c\' stroke=\'%239b6226\' stroke-width=\'2\'/%3E%3Ctext x=\'30\' y=\'38\' text-anchor=\'middle\' font-size=\'24\' fill=\'%239b6226\'%3E💰%3C/text%3E%3C/svg%3E';"><div class="menu-text">Dapatkan Uang</div></div>
         <div id="shopCard" class="menu-card"><img src="asset/keranjang.png" alt="Belanja" class="menu-icon-img" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\' viewBox=\'0 0 60 60\'%3E%3Crect x=\'10\' y=\'20\' width=\'40\' height=\'30\' fill=\'%23fdd28c\' stroke=\'%239b6226\' stroke-width=\'2\'/%3E%3Ctext x=\'30\' y=\'38\' text-anchor=\'middle\' font-size=\'24\' fill=\'%239b6226\'%3E🛒%3C/text%3E%3C/svg%3E';"><div class="menu-text">Belanja</div></div>
         
-        <!-- TAMPILAN LEVEL GRID YANG BARU -->
-        <div id="levelChoice" style="display: none; flex-direction: column; gap: 10px; width: 100%; align-items: center;">
+        <!-- TAMPILAN LEVEL GRID -->
+        <div id="levelChoice">
             <h3>Pilih Level Belanja</h3>
             <div id="levelGridContainer" class="level-grid"></div>
             <button id="backFromLevelBtn" class="btn btn-custom">⬅ Kembali</button>
@@ -155,19 +667,24 @@
 
     <div id="grinderScreen" class="screen">
         <button id="grinderSplashStartBtn">Mulai</button>
-        <div id="grinderGameArea" style="display: none; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: flex-start; gap: 15px;">
-            <div class="game-stats-container"><div class="left-stats"><div class="timer-box" id="timerDisplay">30s</div><div class="money-box" id="grinderMoney">Rp 0</div></div><div class="right-stats"><div class="stats-item"><img src="asset/du_rumput.png" alt="Rumput"><span id="grassCount">0</span></div><div class="stats-item"><img src="asset/du_botol.png" alt="Botol"><span id="bottleCount">0</span></div></div></div>
+        <div id="grinderGameArea" style="display: none; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px;">
+            <div class="game-stats-container">
+                <div class="left-stats"><div class="timer-box" id="timerDisplay">30s</div><div class="money-box" id="grinderMoney">Rp 0</div></div>
+                <div class="right-stats"><div class="stats-item"><img src="asset/du_rumput.png" alt="Rumput"><span id="grassCount">0</span></div><div class="stats-item"><img src="asset/du_botol.png" alt="Botol"><span id="bottleCount">0</span></div></div>
+            </div>
             <div id="gamePlayArea" class="game-play-area"></div>
         </div>
         <button id="backFromGrinderBtn" class="btn btn-custom" style="display: none;">Selesai & Kembali</button>
     </div>
 
     <div id="belanjaScreen" class="screen">
-        <div id="narasiLevel" class="narasi"></div>
-        <h2 id="levelTitle">Level Belanja</h2>
-        <div class="money-box" id="shopMoney">Rp 0</div>
-        <div class="shop-buttons"><button id="finishShoppingBtn" class="btn btn-custom">✅ Selesai Belanja</button><button id="backFromShopBtn" class="btn btn-custom">⬅ Kembali</button></div>
-        <div id="shopDynamicContainer" style="width:100%; flex:1; min-height:0;"></div>
+        <div class="shop-top-bar">
+            <button id="backFromShopBtn" class="btn btn-custom" style="padding: 6px 14px; font-size: clamp(0.8rem, 1.4vw, 1rem); margin:0;">⬅ Kembali</button>
+            <div id="narasiLevel" class="narasi"></div>
+            <div class="money-box" id="shopMoney" style="font-size: clamp(1rem, 1.8vw, 1.4rem); margin:0;">Rp 0</div>
+        </div>
+        <h2 id="levelTitle" style="font-size: clamp(1rem, 2vw, 1.5rem); margin: 0;">Level Belanja</h2>
+        <div id="shopDynamicContainer" style="width:100%; flex:1; min-height:0; overflow:hidden;"></div>
     </div>
 </div>
 
@@ -179,14 +696,18 @@
     if (!playerName) window.location.replace('index.html'); else playerName = decodeURIComponent(playerName);
 
     // ======================== GLOBAL STATE ========================
-    let currentMoney = 0, totalScore = 0, inventory = [], currentLevel = null, levelInitialMoney = 0, iuranPaid = false, purchaseCount = 0, iuranTriggered = false, level1Done = false, level2Done = false, level3Done = false, lastLevelScore = 0, activeAudios = [];
+    let currentMoney = 0, totalScore = 0, inventory = [], currentLevel = null, levelInitialMoney = 0, iuranPaid = false, purchaseCount = 0, iuranTriggered = false;
+    let level1Done = false, level2Done = false, level3Done = false;
+    let level1Failed = false, level2Failed = false, level3Failed = false;
+    let level1Score = 0, level2Score = 0, level3Score = 0;
+    let activeAudios = [];
     let grinderTotalEarned = 0;
     let sedekahTotal = 0;
-    let tabungTotal = 0;
     let totalNeedsBought = 0;
     let totalNeeds = 0;
+    let penaltyCount = 0;
+    let isFirstGrinder = true;
 
-    // Data barang original
     const itemsDataOriginal = {
         1: [
             { name: "Air Mineral", price: 3000, type: "need", image: "lv1_airminum.png" },
@@ -222,28 +743,30 @@
 
     const narasi = { 1: "Bekal Harian: Pilih nutrisi terbaikmu!", 2: "Berkah THR: Siapkan alat tulis naik kelas!", 3: "Festival Sekolah: Pilih perlengkapan lomba!" };
 
-    // ======================== FUNGSI TAMPILAN LEVEL GRID ========================
+    // ======================== LEVEL GRID ========================
     function updateLevelGrid() {
         const container = document.getElementById('levelGridContainer');
         if (!container) return;
         
         const levels = [
-            { id: 1, name: 'Level 1 - Bekal Harian', beforeImg: 'level1sebelum.png', afterImg: 'level1sesudah.png', completed: level1Done },
-            { id: 2, name: 'Level 2 - Berkah THR', beforeImg: 'level2sebelum.png', afterImg: 'level2sesudah.png', completed: level2Done },
-            { id: 3, name: 'Level 3 - Festival Sekolah', beforeImg: 'level3sebelum.png', afterImg: 'level3sesudah.png', completed: level3Done }
+            { id: 1, name: 'Level 1 - Bekal Harian', beforeImg: 'level1sebelum.png', afterImg: 'level1sesudah.png', completed: level1Done, failed: level1Failed },
+            { id: 2, name: 'Level 2 - Berkah THR', beforeImg: 'level2sebelum.png', afterImg: 'level2sesudah.png', completed: level2Done, failed: level2Failed },
+            { id: 3, name: 'Level 3 - Festival Sekolah', beforeImg: 'level3sebelum.png', afterImg: 'level3sesudah.png', completed: level3Done, failed: level3Failed }
         ];
         
         container.innerHTML = '';
         
         levels.forEach(level => {
-            const isUnlocked = (level.id === 1) || (level.id === 2 && level1Done) || (level.id === 3 && level2Done);
+            const isUnlocked = (level.id === 1) || (level.id === 2 && (level1Done || level1Failed)) || (level.id === 3 && (level2Done || level2Failed));
             const isCompleted = level.completed;
-            const imgSrc = isCompleted ? level.afterImg : level.beforeImg;
+            const isFailed = level.failed;
+            const isPlayed = isCompleted || isFailed;
+            const imgSrc = isPlayed ? level.afterImg : level.beforeImg;
             
             const card = document.createElement('div');
-            card.className = `level-card ${!isUnlocked ? 'locked' : ''} ${isCompleted ? 'completed' : ''}`;
+            card.className = `level-card ${!isUnlocked ? 'locked' : ''} ${isCompleted ? 'completed' : (isFailed ? 'failed' : '')}`;
             
-            if (isUnlocked && !isCompleted) {
+            if (isUnlocked && !isPlayed) {
                 card.style.cursor = 'pointer';
                 card.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -257,8 +780,8 @@
                 <img src="asset/${imgSrc}" alt="${level.name}" class="level-image" 
                      onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'150\' viewBox=\'0 0 200 150\'%3E%3Crect width=\'200\' height=\'150\' fill=\'%23fdd28c\'/%3E%3Ctext x=\'100\' y=\'75\' text-anchor=\'middle\' font-size=\'14\' fill=\'%239b6226\'%3E${level.name}%3C/text%3E%3C/svg%3E';">
                 <div class="level-name">${level.name}</div>
-                <div class="level-status ${isCompleted ? 'completed' : (isUnlocked ? '' : 'locked')}">
-                    ${isCompleted ? '✅ Selesai' : (isUnlocked ? '🎮 Belum Dimainkan' : '🔒 Terkunci')}
+                <div class="level-status ${isCompleted ? 'completed' : (isFailed ? 'failed' : (isUnlocked ? '' : 'locked'))}">
+                    ${isCompleted ? '✅ Selesai' : (isFailed ? '❌ Gagal' : (isUnlocked ? '🎮 Main' : '🔒 Kunci'))}
                 </div>
             `;
             container.appendChild(card);
@@ -268,15 +791,10 @@
     function selectLevel(level) {
         pendingLevel = level;
         
-        // Atur posisi tombol caption
         const captionBtn = document.getElementById('captionStartBtn');
-        if(level === 3) {
-            captionBtn.classList.add('level3-pos');
-        } else {
-            captionBtn.classList.remove('level3-pos');
-        }
+        if(level === 3) captionBtn.classList.add('level3-pos');
+        else captionBtn.classList.remove('level3-pos');
         
-        // Tampilkan caption sesuai level
         let captionSrc = '';
         if(level === 1) captionSrc = 'asset/bg_caption_lv1.gif';
         else if(level === 2) captionSrc = 'asset/bg_caption_lv2.gif';
@@ -285,7 +803,6 @@
         document.getElementById('captionImage').src = captionSrc;
         document.getElementById('levelCaptionOverlay').classList.add('active');
         
-        // Sembunyikan level choice
         document.getElementById('levelChoice').style.display = 'none';
         document.getElementById('grinderCard').style.display = 'flex';
         document.getElementById('shopCard').style.display = 'flex';
@@ -295,6 +812,7 @@
     function stopAllSounds(){ activeAudios.forEach(a=>{ if(a&&typeof a.pause==='function'){ a.pause(); a.currentTime=0; } }); activeAudios=[]; }
     function playAssetSound(filename){ stopAllSounds(); try{ const audio=new Audio(`asset/${filename}`); activeAudios.push(audio); audio.play().catch(e=>console.log); audio.onended=()=>{ const idx=activeAudios.indexOf(audio); if(idx>-1) activeAudios.splice(idx,1); }; } catch(e){} }
     function setBodyBackground(url){ document.body.style.backgroundImage=`url('${url}')`; document.body.style.backgroundColor=''; }
+    
     function switchScreen(screenId){
         stopAllSounds();
         document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -304,19 +822,22 @@
         if(screenId==='menuScreen'){
             document.getElementById('menuMoney').innerText=`Rp ${currentMoney.toLocaleString()}`;
             document.getElementById('welcomeMessage').innerText=`Halo, ${playerName}!`;
-            updateLevelGrid(); // Refresh tampilan level grid
+            updateLevelGrid();
         }
     }
+    
     function showBSModal(modalId){ stopAllSounds(); new bootstrap.Modal(document.getElementById(modalId)).show(); }
     function hideBSModal(modalId){ bootstrap.Modal.getInstance(document.getElementById(modalId))?.hide(); }
 
-    // ======================== FUNGSI BELANJA ========================
+    // ======================== BELANJA ========================
     function updateShopDisplay(){
         document.getElementById('shopMoney').innerText=`Rp ${currentMoney.toLocaleString()}`;
         const container=document.getElementById('shopDynamicContainer'); container.innerHTML='';
         if(!currentLevel) return;
         const layout=document.createElement('div'); layout.className='shop-layout';
-        const productGrid=document.createElement('div'); productGrid.className='product-grid';
+        const productGrid=document.createElement('div');
+        productGrid.className = 'product-grid' + (itemsData[currentLevel].length <= 4 ? ' grid-4' : '');
+        
         itemsData[currentLevel].forEach(item=>{
             const card=document.createElement('div'); card.className='product-card';
             const img=document.createElement('img'); img.src=`asset/${item.image}`; img.className='product-image'; img.alt=item.name;
@@ -327,10 +848,20 @@
             card.addEventListener('click',()=>buyItemDirect(item));
             productGrid.appendChild(card);
         });
+        
         const cartPanel=document.createElement('div'); cartPanel.className='cart-panel';
-        cartPanel.innerHTML=`<div class="cart-title">🛒 Keranjang Belanja</div><div id="cartItemsList" class="cart-items"></div>`;
+        cartPanel.innerHTML=`
+            <div class="cart-title">🛒 Keranjang</div>
+            <div id="cartItemsList" class="cart-items"></div>
+            <div style="margin-top: 4px;">
+                <button id="finishShoppingBtn" class="btn btn-custom">✅ Selesai Belanja</button>
+            </div>
+        `;
+        
         layout.appendChild(productGrid); layout.appendChild(cartPanel); container.appendChild(layout);
         updateCartDisplay();
+        
+        document.getElementById('finishShoppingBtn').addEventListener('click', prosesSelesaiBelanja);
     }
     
     function updateCartDisplay(){
@@ -359,11 +890,16 @@
     
     function buyItemDirect(item){
         if(currentMoney>=item.price){
-            currentMoney-=item.price; inventory.push({name:item.name,price:item.price}); purchaseCount++;
+            currentMoney-=item.price; inventory.push({name:item.name,price:item.price,type:item.type}); purchaseCount++;
             playSound(600,0.1);
             if(currentLevel===3 && !iuranTriggered && purchaseCount>=2) triggerIuran();
             updateShopDisplay();
-        } else alert("Uang tidak cukup!");
+        } else {
+            if(confirm("Uang tidak cukup! Apakah kamu ingin kembali mencari uang? (Peringatan: Poin akan berkurang 50 di akhir permainan)")) {
+                penaltyCount++;
+                showBSModal('penaltyModal');
+            }
+        }
     }
     
     function triggerIuran(){
@@ -373,43 +909,104 @@
         showBSModal('iuranModal'); updateShopDisplay();
     }
     
+    // ======================== PERUBAHAN MODAL DASAR ========================
     function initLevel(level){
         stopAllSounds(); 
         shuffleLevelItems(level);
         currentLevel=level; inventory=[]; iuranPaid=false; purchaseCount=0; iuranTriggered=false;
-        let modalDasar=level===1?10000:level===2?100000:150000;
-        currentMoney=modalDasar+currentMoney; levelInitialMoney=currentMoney;
+        // Uang Bonus Baru: L1=10000, L2=50000, L3=100000
+        let modalDasar = level === 1 ? 10000 : (level === 2 ? 50000 : 100000);
+        currentMoney = modalDasar + currentMoney; 
+        levelInitialMoney = currentMoney;
         document.getElementById('narasiLevel').innerText=narasi[level];
         playAssetSound(`narasi${level}.mp3`);
         updateShopDisplay();
     }
     
+    function prosesSelesaiBelanja() {
+        stopAllSounds();
+        const needs = itemsData[currentLevel].filter(i=>i.type==='need').map(i=>i.name);
+        const boughtNeeds = inventory.filter(i=>needs.includes(i.name)).map(i=>i.name);
+        const allNeedsBought = needs.every(n=>boughtNeeds.includes(n));
+        
+        let poinPerItem = currentLevel === 1 ? 25 : (currentLevel === 2 ? 50 : 75);
+        let poinKebutuhan = boughtNeeds.length * poinPerItem;
+        let bonusHemat = Math.floor(currentMoney / 100);
+
+        if (!allNeedsBought) {
+            let finalLevelScore = poinKebutuhan + bonusHemat;
+            if(currentLevel === 1) { level1Failed = true; level1Score = finalLevelScore; }
+            if(currentLevel === 2) { level2Failed = true; level2Score = finalLevelScore; }
+            if(currentLevel === 3) { level3Failed = true; level3Score = finalLevelScore; }
+
+            document.getElementById('resultTitle').innerText = '❌ MISI GAGAL';
+            document.getElementById('resultMessage').innerHTML = `
+                <strong>Kebutuhan utamamu belum terpenuhi!</strong><br><br>
+                Perbaiki misimu di level selanjutnya!<br>
+                Kamu masih bisa melanjutkan, tapi tidak bisa mengulang level ini.<br><br>
+                Poin Kebutuhan: <b>${poinKebutuhan} poin</b><br>
+                Bonus Hemat: <b>${bonusHemat} poin</b><br>
+                <hr style="margin: 8px 0; border: 1px dashed #ccc;">
+                <b>Total Skor Level: ${finalLevelScore} poin</b><br><br>
+                Uang sisa: Rp ${currentMoney.toLocaleString()}
+            `;
+            document.getElementById('resultButtons').innerHTML = `<button id="nextLevelBtn" class="btn btn-custom">Lanjut ➡</button>`;
+        } else {
+            let finalLevelScore = poinKebutuhan + bonusHemat;
+            if(currentLevel===3 && !iuranPaid) finalLevelScore -= 30;
+            
+            if(currentLevel === 1) { level1Done = true; level1Score = finalLevelScore; }
+            if(currentLevel === 2) { level2Done = true; level2Score = finalLevelScore; }
+            if(currentLevel === 3) { level3Done = true; level3Score = finalLevelScore; }
+
+            document.getElementById('resultTitle').innerText = '🎉 SELESAI BELANJA';
+            document.getElementById('resultMessage').innerHTML = `
+                Selamat! Semua kebutuhan terpenuhi.<br><br>
+                Poin Kebutuhan: <b>${poinKebutuhan} poin</b> (${boughtNeeds.length} item)<br>
+                Bonus Hemat: <b>${bonusHemat} poin</b> (sisa uang / 100)<br>
+                <hr style="margin: 8px 0; border: 1px dashed #ccc;">
+                <b>Total Skor Level: ${finalLevelScore} poin</b><br><br>
+                Sisa uang: Rp ${currentMoney.toLocaleString()}
+            `;
+            document.getElementById('resultButtons').innerHTML = `
+                <button id="chooseSedekahBtn" class="btn btn-custom">🤲 Sedekah</button>
+                <button id="lanjutTanpaSedekahBtn" class="btn btn-custom" style="background:#00b894; color:white;">➡ Lanjut Tanpa Sedekah</button>
+            `;
+        }
+        showBSModal('resultModal');
+    }
+    
     function finishLevel(choice, amount){
         if(choice === 'sedekah') sedekahTotal += amount;
-        else if(choice === 'tabung') tabungTotal += amount;
         
         const needs = itemsData[currentLevel].filter(i=>i.type==='need').map(i=>i.name);
         const boughtNeeds = inventory.filter(i=>needs.includes(i.name)).map(i=>i.name);
         totalNeeds += needs.length;
         totalNeedsBought += boughtNeeds.length;
         
-        let levelScore = boughtNeeds.length * 50 + Math.floor(currentMoney / 1000);
-        if(currentLevel===3 && !iuranPaid) levelScore -= 30;
-        totalScore += levelScore;
-        
-        // Tandai level yang selesai
-        if(currentLevel === 1) level1Done = true;
-        else if(currentLevel === 2) level2Done = true;
-        else if(currentLevel === 3) level3Done = true;
-        
-        // Update tampilan level grid
         updateLevelGrid();
         
-        if(level1Done && level2Done && level3Done){
-            showFinalReport();
+        if(level1Done || level1Failed){
+            if(level2Done || level2Failed){
+                if(level3Done || level3Failed){
+                    showFinalReport();
+                } else {
+                    document.getElementById('grinderCard').style.display='none';
+                    document.getElementById('shopCard').style.display='none';
+                    document.getElementById('levelChoice').style.display='flex';
+                    switchScreen('menuScreen');
+                }
+            } else {
+                document.getElementById('grinderCard').style.display='none';
+                document.getElementById('shopCard').style.display='none';
+                document.getElementById('levelChoice').style.display='flex';
+                switchScreen('menuScreen');
+            }
         } else {
+            document.getElementById('grinderCard').style.display='none';
+            document.getElementById('shopCard').style.display='none';
+            document.getElementById('levelChoice').style.display='flex';
             switchScreen('menuScreen');
-            document.getElementById('menuMoney').innerText = `Rp ${currentMoney.toLocaleString()}`;
         }
     }
     
@@ -431,9 +1028,6 @@
         else if(sedekahTotal >= 10000) donateScore = 2;
         
         let savingScore = 1;
-        if(tabungTotal >= 100000) savingScore = 4;
-        else if(tabungTotal >= 50000) savingScore = 3;
-        else if(tabungTotal >= 20000) savingScore = 2;
         
         return { earningScore, needsScore, donateScore, savingScore };
     }
@@ -448,7 +1042,15 @@
         else { predikat = 'D (Kurang)'; grade = '💪 Perlu Banyak Belajar!'; }
         
         const needsPercent = totalNeeds > 0 ? Math.round((totalNeedsBought / totalNeeds) * 100) : 0;
-        
+        let finalScore = level1Score + level2Score + level3Score;
+        let penaltyPoints = penaltyCount * 50;
+        finalScore -= penaltyPoints;
+        if(finalScore < 0) finalScore = 0;
+
+        let statusL1 = level1Done ? '✅ Selesai' : (level1Failed ? '❌ Gagal' : '⏳ Belum');
+        let statusL2 = level2Done ? '✅ Selesai' : (level2Failed ? '❌ Gagal' : '⏳ Belum');
+        let statusL3 = level3Done ? '✅ Selesai' : (level3Failed ? '❌ Gagal' : '⏳ Belum');
+
         const reportHTML = `
             <div class="report-container" id="reportPrintArea">
                 <div class="report-title">📊 RAPORT LITTLE SPENDER</div>
@@ -456,18 +1058,24 @@
                 <table class="report-table">
                     <tr><td>👤 Nama Siswa</td><td><strong>${playerName}</strong></td></tr>
                     <tr><td>📅 Tanggal</td><td>${new Date().toLocaleDateString('id-ID')}</td></tr>
-                    <tr><td>💰 Total Uang Terkumpul (Grinder)</td><td>Rp ${grinderTotalEarned.toLocaleString()}</td></tr>
+                    <tr><td>💰 Total Uang Terkumpul</td><td>Rp ${grinderTotalEarned.toLocaleString()}</td></tr>
                     <tr><td>🎯 Total Kebutuhan Terpenuhi</td><td>${totalNeedsBought} / ${totalNeeds} (${needsPercent}%)</td></tr>
                     <tr><td>🤲 Total Sedekah</td><td>Rp ${sedekahTotal.toLocaleString()}</td></tr>
-                    <tr><td>🏦 Total Tabungan</td><td>Rp ${tabungTotal.toLocaleString()}</td></tr>
-                    <tr><td>⭐ Total Skor Akhir</td><td>${totalScore} poin</td></tr>
+                    <tr><td>⚠️ Penalti Cari Uang</td><td>-${penaltyPoints} poin (${penaltyCount}x)</td></tr>
+                    <tr><td>⭐ Total Skor Akhir</td><td>${finalScore} poin</td></tr>
                 </table>
+
+                <div style="text-align: left; margin: 8px 0; padding: 8px; background: #e7d6b5; border-radius: 10px; font-size: 0.85rem;">
+                    <strong>Status Level:</strong><br>
+                    Level 1: ${statusL1} <br>
+                    Level 2: ${statusL2} <br>
+                    Level 3: ${statusL3}
+                </div>
                 
-                <div style="margin: 10px 0;">
+                <div style="margin: 8px 0;">
                     <div class="indicator-box"><strong>💰 Earning Money</strong><br>Kemampuan Mendapatkan Uang<br><span class="indicator-score">Nilai: ${scores.earningScore}</span></div>
                     <div class="indicator-box"><strong>🛒 Needs vs Wants</strong><br>Kemampuan Membedakan Kebutuhan & Keinginan<br><span class="indicator-score">Nilai: ${scores.needsScore}</span></div>
                     <div class="indicator-box"><strong>🤲 Donating</strong><br>Kemampuan Bersedekah / Donasi<br><span class="indicator-score">Nilai: ${scores.donateScore}</span></div>
-                    <div class="indicator-box"><strong>🏦 Saving</strong><br>Kemampuan Menabung<br><span class="indicator-score">Nilai: ${scores.savingScore}</span></div>
                 </div>
                 
                 <div class="score-card">
@@ -486,6 +1094,10 @@
         showBSModal('reportModal');
     }
     
+    document.getElementById('mainLagiBtn').addEventListener('click', function() {
+        window.location.reload();
+    });
+
     document.getElementById('downloadReportBtn').addEventListener('click', function() {
         const element = document.getElementById('reportPrintArea');
         const opt = { margin: [0.3, 0.3, 0.3, 0.3], filename: `Raport_LittleSpender_${playerName}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, letterRendering: true }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } };
@@ -568,26 +1180,27 @@
     let pendingLevel = null;
     
     document.getElementById('iuranOk').addEventListener('click',()=>hideBSModal('iuranModal'));
-    document.getElementById('finishShoppingBtn').addEventListener('click',()=>{
-        stopAllSounds();
-        const needs = itemsData[currentLevel].filter(i=>i.type==='need').map(i=>i.name);
-        const boughtNeeds = inventory.filter(i=>needs.includes(i.name)).map(i=>i.name);
-        const allNeedsBought = needs.every(n=>boughtNeeds.includes(n));
-        const levelScore = boughtNeeds.length * 50 + Math.floor(currentMoney / 1000);
-        document.getElementById('resultTitle').innerText = allNeedsBought ? '🎉 SELESAI BELANJA' : '📋 RINGKASAN BELANJA';
-        document.getElementById('resultMessage').innerHTML = `
-            ${allNeedsBought ? 'Selamat! Semua kebutuhan terpenuhi.' : 'Kamu telah menyelesaikan belanja.'}<br>
-            Skor level ini: ${levelScore} poin<br>
-            Sisa uang: Rp ${currentMoney.toLocaleString()}<br>
-            Kebutuhan terpenuhi: ${boughtNeeds.length}/${needs.length}
-        `;
-        document.getElementById('resultButtons').innerHTML = `<button id="chooseSedekahBtn" class="btn btn-custom">Sedekah</button><button id="chooseTabungBtn" class="btn btn-custom">Tabung</button>`;
-        showBSModal('resultModal');
+    document.getElementById('penaltyOk').addEventListener('click',()=>{ 
+        hideBSModal('penaltyModal'); 
+        switchScreen('grinderScreen'); 
     });
     
     document.addEventListener('click',(e)=>{
-        if(e.target.id==='chooseSedekahBtn'){ hideBSModal('resultModal'); document.getElementById('maxSedekah').innerText=`Rp ${currentMoney.toLocaleString()}`; document.getElementById('sedekahInput').value=0; document.getElementById('sedekahInput').max=currentMoney; showBSModal('sedekahModal'); }
-        else if(e.target.id==='chooseTabungBtn'){ hideBSModal('resultModal'); document.getElementById('maxMenabung').innerText=`Rp ${currentMoney.toLocaleString()}`; document.getElementById('menabungInput').value=0; document.getElementById('menabungInput').max=currentMoney; showBSModal('menabungModal'); }
+        if(e.target.id==='chooseSedekahBtn'){ 
+            hideBSModal('resultModal'); 
+            document.getElementById('maxSedekah').innerText=`Rp ${currentMoney.toLocaleString()}`; 
+            document.getElementById('sedekahInput').value=0; 
+            document.getElementById('sedekahInput').max=currentMoney; 
+            showBSModal('sedekahModal'); 
+        }
+        else if(e.target.id==='lanjutTanpaSedekahBtn'){ 
+            hideBSModal('resultModal');
+            finishLevel('lanjut', 0);
+        }
+        else if(e.target.id==='nextLevelBtn') {
+            hideBSModal('resultModal');
+            finishLevel('gagal', 0);
+        }
     });
     
     document.getElementById('sedekahConfirm').addEventListener('click',()=>{
@@ -600,26 +1213,28 @@
         finishLevel('sedekah', jumlah);
     });
     document.getElementById('sedekahCancel').addEventListener('click',()=>{ hideBSModal('sedekahModal'); switchScreen('menuScreen'); });
-    document.getElementById('menabungConfirm').addEventListener('click',()=>{
-        let jumlah=parseInt(document.getElementById('menabungInput').value,10)||0;
-        if(jumlah>currentMoney){ alert('Jumlah melebihi uang!'); return; }
-        currentMoney=jumlah;
-        hideBSModal('menabungModal'); playSound(650,0.15); playAssetSound('menabung.mp3');
-        finishLevel('tabung', jumlah);
-    });
-    document.getElementById('menabungCancel').addEventListener('click',()=>{ hideBSModal('menabungModal'); switchScreen('menuScreen'); });
+    
     document.getElementById('grinderSplashStartBtn').addEventListener('click',startGrinderGame);
     document.getElementById('grinderResultOk').addEventListener('click',()=>{ hideBSModal('grinderResultModal'); switchScreen('menuScreen'); document.getElementById('menuMoney').innerText=`Rp ${currentMoney.toLocaleString()}`; });
     document.getElementById('backFromGrinderBtn').addEventListener('click',()=>{ clearInterval(grinderInterval); clearInterval(spawnInterval); endGrinder(); });
-    document.getElementById('grinderCard').addEventListener('click',()=>{ stopAllSounds(); switchScreen('grinderScreen'); });
     
-    // Tombol Shop (Belanja)
+    document.getElementById('grinderCard').addEventListener('click',()=>{
+        stopAllSounds(); 
+        if(!isFirstGrinder) {
+            penaltyCount++;
+            showBSModal('penaltyModal');
+        } else {
+            isFirstGrinder = false;
+            switchScreen('grinderScreen');
+        }
+    });
+    
     document.getElementById('shopCard').addEventListener('click',()=>{
         stopAllSounds();
         document.getElementById('grinderCard').style.display='none';
         document.getElementById('shopCard').style.display='none';
         document.getElementById('levelChoice').style.display='flex';
-        updateLevelGrid(); // Refresh tampilan level grid setiap kali dibuka
+        updateLevelGrid();
     });
     
     document.getElementById('backFromLevelBtn').addEventListener('click',()=>{
